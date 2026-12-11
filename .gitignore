@@ -1,0 +1,43 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---- OS / editor ----
+.DS_Store
+._*
+.claude/
+
+# ---- Data: nothing from the microscope or the annotation tool belongs in git ----
+*.tif
+*.tiff
+*.npy
+*.zip
+*.tar.gz
+*.HTD
+validation/
+data/
+
+# ---- Model weights (models/CHECKPOINTS.md records path + SHA256 instead) ----
+models/*
+!models/CHECKPOINTS.md
+*.pth
+
+# ---- Generated outputs ----
+results/
+eval/
+**/masks/
+**/overlays/
+*.log
+.cache/
+.cellpose/

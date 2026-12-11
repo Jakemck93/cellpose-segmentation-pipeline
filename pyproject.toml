@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "organoid-pipeline"
+version = "7.0.0"
+description = "General-purpose Cellpose-based segmentation pipeline for fluorescence microscopy (organoids / cells)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+# Pinned with bounds to resolve the Cellpose 3.x-vs-4.x ambiguity. The custom model and
+# training recipe assume Cellpose-SAM (4.x), so we pin to 4.x and below 5.x. Generate an
+# exact lockfile for the cluster with:  uv pip compile pyproject.toml -o requirements.lock --generate-hashes
+dependencies = [
+    "cellpose>=4.1,<5",
+    "numpy>=1.26,<3",
+    "scipy>=1.11,<2",
+    "scikit-image>=0.22,<0.26",
+    "opencv-python-headless>=4.8,<5",
+    "tifffile>=2023.7.0",
+    "Pillow>=10,<12",
+    "matplotlib>=3.7,<4",
+    "pyyaml>=6,<7",
+    "tqdm>=4.65,<5",
+    "pandas>=2,<3",
+]
+
+[project.optional-dependencies]
+# torch/torchvision come from the cluster module (`module load ml/pytorch/...`) on an HPC cluster,
+# or install a local build for development.
+torch = ["torch>=2.1", "torchvision>=0.16"]
+plots = ["seaborn>=0.13,<0.15"]
+dev = ["pytest>=7.4", "pytest-cov", "ruff"]
+
+[project.scripts]
+segment-organoids = "organoid_pipeline.cli:main"
+organoid-metrics = "organoid_pipeline.metrics:main"
+
+[tool.setuptools]
+packages = ["organoid_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

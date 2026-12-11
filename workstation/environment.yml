@@ -1,0 +1,11 @@
+# Step 1 of 2 on the workstation (see WORKSTATION_SETUP.md), from this folder:
+#   conda env create -f environment.yml
+# This creates the environment with Python only. install_windows.bat then installs PyTorch from
+# PyTorch's own index, because PyPI's Windows build of torch is CPU-only and pip prefers it if both
+# sources are offered.
+name: at2at1
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "at2at1"
+version = "0.1.0"
+description = "AT2->AT1 plate runs on a GPU workstation: one command and a napari GUI over the segmentation pipeline"
+requires-python = ">=3.10"
+# Also needs the segmentation pipeline itself (organoid_pipeline), installed first from the folder above:
+#   pip install -e ..
+# It is not listed here because pip would then look for a package of that name on PyPI.
+# install_windows.bat does both, in the right order.
+dependencies = [
+    "numpy",
+    "pandas>=2,<3",
+    "tifffile",
+    "opencv-python-headless",
+]
+
+[project.optional-dependencies]
+# `at2at1 gui`: napari with the run / results panel. napari[qt] brings a Qt binding (PyQt6).
+gui = ["napari[qt]>=0.5"]
+test = ["pytest>=7.4"]
+
+[project.scripts]
+at2at1 = "at2at1.cli:main"
+
+# lets plain napari find the widget under Plugins
+[project.entry-points."napari.manifest"]
+at2at1 = "at2at1:napari.yaml"
+
+[tool.setuptools]
+packages = ["at2at1", "at2at1.gui"]
+
+[tool.setuptools.package-data]
+at2at1 = ["napari.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

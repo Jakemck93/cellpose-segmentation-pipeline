@@ -1,0 +1,29 @@
+# Dependency pins for the organoid segmentation pipeline.
+# pyproject.toml is the canonical source of truth; this file mirrors it for
+# `pip install -r requirements.txt` on the cluster. For an exact, hash-locked
+# environment run:  uv pip compile pyproject.toml -o requirements.lock --generate-hashes
+#
+# torch/torchvision are NOT listed: use the cluster module (`module load ml/pytorch/...`)
+# on an HPC cluster, or `pip install -e .[torch]` for local development.
+
+# Segmentation model — pinned to Cellpose-SAM (4.x); the custom model + training recipe
+# assume 4.x, and an unpinned `>=3.0` could silently install an incompatible major version.
+cellpose>=4.1,<5
+
+# Core scientific stack (bounded to avoid surprise major-version breaks, e.g. the numpy 2.0 ptp() removal)
+numpy>=1.26,<3
+scipy>=1.11,<2
+scikit-image>=0.22,<0.26
+opencv-python-headless>=4.8,<5
+tifffile>=2023.7.0
+Pillow>=10,<12
+matplotlib>=3.7,<4
+pyyaml>=6,<7
+tqdm>=4.65,<5
+
+# Tabular + plate-map handling
+pandas>=2,<3
+openpyxl>=3.1  # Excel support for pandas (plate maps)
+
+# Plotting (figure scripts)
+seaborn>=0.13,<0.15

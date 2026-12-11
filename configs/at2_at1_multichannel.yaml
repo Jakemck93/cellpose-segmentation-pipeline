@@ -1,0 +1,68 @@
+# AT2->AT1 segmentation — raw 16-bit, multi-channel (tdTomato + DAPI)
+# =====================================================================
+# Used by scripts/segment_raw_multichannel.py. This replaces the old lossy path
+# (8-bit RGB composites, single-channel segmentation); see the README for why.
+
+# Channel identities. FIXED (built in): TRITC=tdTomato, DAPI=DAPI, TL=brightfield.
+# VARIABLE filters (FITC, Cy5, Cy7, ...) change per experiment, so we DON'T map them to a
+# marker name here — that way cell_metrics.csv labels those columns by their stable channel
+# name (FITC_median, Cy5_median, ...) instead of a marker that changes between experiments.
+# To get biological marker names instead, add e.g.  channel_markers: {FITC: MUC1, Cy5: Aqp5}
+# (or pass --filter-markers on the CLI).
+
+segmentation:
+  # Fine-tuned checkpoint. Scored 2026-09-03 on the clean 5-frame test set (--filter-gt):
+  #   cpsam_at2at1_tdt_dapi (2026-09-02 retrain)  AP@0.5 0.78  recall 0.84  precision 0.93
+  #   cellpose_1772154373.374729 (old Aqp5 ft)     AP@0.5 0.69  recall 0.75  precision 0.86
+  #   cpsam (base)                                  AP@0.5 0.32
+  # The weights are not in git (1.2 GB); models/CHECKPOINTS.md records their SHA256.
+  # Use "cpsam" for the untuned baseline, which Cellpose downloads on first use.
+  model_type: "models/cpsam_at2at1_tdt_dapi_20260902"   # Sep 2 fixed-split model, see models/CHECKPOINTS.md
+  gpu: true
+  use_bfloat16: null            # null = Cellpose default; false forces fp32 (GTX2080TI/CPU)
+
+  # The multi-channel 16-bit stack is built by the script in the --markers order, so we
+  # segment on ALL provided channels. Leave null (= use every channel handed to the model).
+  segment_channels: null
+
+  # Full-bit-depth per-channel percentile normalization done inside Cellpose (no 8-bit cast).
+  normalize: true
+  normalize_percentile_low: 1.0
+  normalize_percentile_high: 99.0
+
+  # Inference settings: Cellpose defaults. The previous values (diameter 45, flow 0.6,
+  # cellprob -1) were scored head-to-head on 2026-09-03 and came out slightly WORSE on every
+  # metric (AP@0.5 0.774 vs 0.784, AP@0.75 0.625 vs 0.656); cellprob -1 recovered no recall,
+  # so the remaining misses are true undetections, not near-threshold cells.
+  diameter: null                # no rescale (cpsam is size-agnostic; 45 => 0.67x downscale hurt boundaries)
+  flow_threshold: 0.4
+  cellprob_threshold: 0.0
+  min_size: null
+  niter: null
+  augment: false
+  invert: false
+
+  min_area: 200
+  max_area_frac: 0.6
+  edge_margin: 10
+
+  use_well_mask: false          # was true; wrongly masked full-frame images (kept <1%)
+
+  # QC: flag frames that are mostly background (plate tiles) or over-segmented
+  overseg_count_threshold: 400
+  lowsignal_max_frac: 0.02      # flag frames whose max < 2% of dtype range as SUSPECT_LOWSIGNAL
+
+  seed: 0
+
+processing:
+  save_masks: true
+  save_overlays: true
+  continue_on_error: true
+  verbose: false
+
+output:
+  output_dir: "./results/cells"
+  csv_filename: "summary.csv"
+  masks_subdir: "masks"
+
+experiment_name: "AT2toAT1_multichannel_16bit"

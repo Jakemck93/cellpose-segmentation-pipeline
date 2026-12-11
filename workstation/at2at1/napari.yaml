@@ -1,0 +1,10 @@
+name: at2at1
+display_name: AT2->AT1 pipeline
+contributions:
+  commands:
+    - id: at2at1.widget
+      python_name: at2at1.gui.widget:AT2AT1Widget
+      title: AT2->AT1 pipeline
+  widgets:
+    - command: at2at1.widget
+      display_name: AT2->AT1 pipeline

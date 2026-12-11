@@ -1,0 +1,55 @@
+# AT2->AT1 NUCLEAR count — base cpsam on the raw 16-bit DAPI channel only
+# ======================================================================
+# Companion to at2_at1_multichannel.yaml. That config segments whole cells on
+# [tdTomato, DAPI] with the finetuned checkpoint; this one counts nuclei, which is the
+# cleaner per-well cell count (nuclei are compact and well separated; the flat AT1 cells
+# are not). Checked on 3 labeled test frames (2026-09-02): base cpsam on DAPI alone finds
+# 93/81/85% of its nuclei inside a labeled cell, with most of the rest being nuclei the
+# labels missed. No finetune needed.
+#
+#   python scripts/segment_raw_multichannel.py <raw TimePoint dir> \
+#       --config configs/at2_at1_dapi_nuclei.yaml --markers DAPI -o <out>
+#
+# Nuclei here are ~16 px in diameter (p10 8, p90 25) = ~200 px area, so the whole-cell
+# filters (min_area 200, diameter 45) would delete half of them. Do NOT reuse that config.
+
+segmentation:
+  model_type: "cpsam"           # base model; the AT2->AT1 finetune outputs whole cells, not nuclei
+  gpu: true
+  use_bfloat16: null
+
+  segment_channels: null        # the stack is DAPI only (--markers DAPI)
+
+  normalize: true
+  normalize_percentile_low: 1.0
+  normalize_percentile_high: 99.0
+
+  diameter: null                # cpsam is size-agnostic; nuclei are ~16 px, no rescale
+  flow_threshold: 0.4
+  cellprob_threshold: 0.0
+  min_size: null
+  niter: null
+  augment: false
+  invert: false
+
+  min_area: 30                  # ~6 px diameter; drops DAPI puncta / apoptotic fragments only
+  max_area_frac: 0.6
+  edge_margin: 0                # keep border nuclei for counting (fair per-site count)
+
+  use_well_mask: false
+  overseg_count_threshold: 2500
+  lowsignal_max_frac: 0.02
+  seed: 0
+
+processing:
+  save_masks: true
+  save_overlays: true
+  continue_on_error: true
+  verbose: false
+
+output:
+  output_dir: "./results/nuclei"
+  csv_filename: "summary.csv"
+  masks_subdir: "masks"
+
+experiment_name: "AT2toAT1_dapi_nuclei"
